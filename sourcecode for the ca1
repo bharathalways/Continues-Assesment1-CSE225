@@ -1,0 +1,149 @@
+package com.example.ca1225
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            StudentApp()
+        }
+    }
+}
+
+@Composable
+fun StudentApp() {
+
+    var showSplash by remember { mutableStateOf(true) }
+
+    if (showSplash) {
+        SplashScreen {
+            showSplash = false
+        }
+    } else {
+        CourseScreen()
+    }
+}
+
+@Composable
+fun SplashScreen(onTimeout: () -> Unit) {
+
+    LaunchedEffect(Unit) {
+        delay(3000)
+        onTimeout()
+    }
+
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "Institute Logo",
+            fontSize = 26.sp
+        )
+    }
+}
+
+data class Course(
+    val name: String,
+    val duration: String,
+    val rating: Int
+)
+
+@Composable
+fun CourseScreen() {
+
+    var isLoading by remember { mutableStateOf(true) }
+
+    val courses = listOf(
+        Course("Android Development", "3 Months", 4),
+        Course("Data Structures", "4 Months", 5),
+        Course("Machine Learning", "6 Months", 3),
+        Course("Cloud Computing", "2 Months", 4),
+        Course("Cyber Security", "5 Months", 5)
+    )
+
+    LaunchedEffect(Unit) {
+        delay(2000)
+        isLoading = false
+    }
+
+    if (isLoading) {
+
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
+
+    } else {
+
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp)
+        ) {
+
+            items(courses) { course ->
+                CourseItem(course)
+            }
+        }
+    }
+}
+
+@Composable
+fun CourseItem(course: Course) {
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
+    ) {
+
+        Text(
+            text = course.name,
+            fontSize = 20.sp
+        )
+
+        Text(
+            text = "Duration: ${course.duration}",
+            fontSize = 16.sp
+        )
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        RatingBar(course.rating)
+
+        Divider(modifier = Modifier.padding(top = 8.dp))
+    }
+}
+
+@Composable
+fun RatingBar(rating: Int) {
+
+    Row {
+        for (i in 1..5) {
+            Icon(
+                imageVector = Icons.Default.Star,
+                contentDescription = null,
+                tint = if (i <= rating) Color.Yellow else Color.Gray
+            )
+        }
+    }
+}
